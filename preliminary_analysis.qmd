@@ -1,0 +1,45 @@
+---
+title: "preliminary_analysis"
+author: "Sofia Oliveira 63481​, Margarida Correia 63455​, Inês Silva 63418, Mariana Caeiro 63434​,"
+format: html
+editor: visual
+---
+
+```{r}
+#ficheiro da tabela disponivel no github
+library(readxl)
+Tabela_EN <- read_excel("Tabela_EN.xlsx", 
+    col_types = c("numeric", "numeric", "text", 
+        "numeric", "numeric"))
+```
+
+Descrição das variáveis:
+
+Y response (continuous)- Comprimento da folha em cm (cfolha)
+
+X1 explanatory (binary)- Interior/exterior do arbusto (regiao)
+
+X2 explanatory (categorical)- Zona em que o arbusto se situa (1- 13,6m da estrada+pouco ensolarada; 2- 9,2m da estrada + muito ensolarada); 3- 12m da estrada + parcialmente ensolarada) (zona)
+
+X3 explanatory (continuous)- Largura da folha em cm (lfolha)
+
+```{r}
+mean<-mean(Tabela_EN$cfolha)
+median<-median(Tabela_EN$cfolha)
+```
+
+```{r}
+boxplot(Tabela_EN$cfolha~Tabela_EN$zona, ylab="Comprimento das folhas (cm)", xlab="Zonas", main="Comprimento das folhas nos locais amostrados")
+abline(h=mean, col="blue", lwd=2)
+```
+
+```{r}
+boxplot(Tabela_EN$cfolha~Tabela_EN$regiao,ylab="Comprimento das folhas (cm)", xlab="Região do arbusto", main="Comprimento das folhas consoante a região do arbusto")
+abline(h=mean, col="blue", lwd=2)
+```
+
+```{r}
+plot(Tabela_EN$cfolha~Tabela_EN$lfolha, ylab="Comprimento da folha (cm)", xlab= " Largura da folha (cm)", main="Comprimento da folha em função da largura")
+modelo <- lm(cfolha ~ lfolha, data = Tabela_EN)
+abline(modelo, col="blue", lwd=2)
+```

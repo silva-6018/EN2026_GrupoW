@@ -1,0 +1,38 @@
+---
+title: "random folhas"
+format: html
+editor: visual
+---
+
+```{r}
+#script das localizações, escolha de individuos
+#zona 1
+sample(c("1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"), size=6, replace=FALSE)
+```
+
+```{r}
+#script das localizações, escolha de individuos
+#zona 2
+sample(c("1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24"), size=6, replace=FALSE)
+```
+
+```{r}
+#script das localizações, escolha de individuos
+#zona 3
+sample(c("1","2","3","4","5","6","7","8","9","10","11","12"), size=6, replace=FALSE)
+```
+
+```{r}
+#face/estrato
+sample(c("1","2","3","4"), size=12, replace=TRUE)
+```
+
+```{r}
+#frente/trás
+sample(c("1","2","3","4","5","6","7","8","9","10"),size=12,replace=TRUE)
+```
+
+```{r}
+#esquerda/direita
+sample(c("1","2","3","4","5","6","7","8","9","10"),size=12,replace=TRUE)
+```
