@@ -1,0 +1,11 @@
+Que fatores influenciam o comprimento das folhas?
+Inês Silva 63418,Margarida Correia 63455,Mariana Caeiro 63434,Sofia Oliveira 63481
+Jardim do Campo Grande
+04/11/2026
+ID,exsol,regiao,lfolha,cfolha
+Identificação do arbusto amostrado
+Grau de exposição solar do local onde se encontra o arbusto.
+Posição da folha (interior/exterior) no arbusto
+Largura da folha (cm)
+Comprimento da folha (cm)
+216
