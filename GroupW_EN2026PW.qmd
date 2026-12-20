@@ -1,0 +1,177 @@
+---
+title: 'Practical work: formulate an ecological question and collect the data to answr it'
+subtitle: "Exploração dos fatores associados ao comprimento foliar em arbustos do género *Pyracantha*."
+author: "Group W: Inês Silva, Margarida Correia, Mariana Caeiro e Sofia Oliveira"
+date: "2026-12-20"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html:
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf:
+    geometry:
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+O comprimento de uma folha raramente é o produto de apenas um fator. A disponibilidade de água, de luz, e a própria estrutura da planta podem influenciar o comprimento das folhas, resultando em dimensões variadas que não são estritamente genéticas [@Fritz2018].
+
+Nos arbustos do género *Pyracantha* é possível observar esta variação de dimensões, que reflete a miríade de fatores que influenciaram o comprimento das folhas.
+
+Neste estudo, pretendemos analisar o comprimento da folha em função da sua região no arbusto, do grau da exposição solar e da sua largura. Especificamente, pretendemos analisar as interações entre estes fatores, e não apenas o seu efeito independente de qualquer outra variável.
+
+## The question (1/20)
+
+Que fatores influenciam o comprimento das folhas em arbustos do género *Pyracantha*?
+
+## The data (1/20)
+
+- the data .xlsx: GroupW_EN2026PW.xlsx
+
+- the metadata .txt: GroupW_EN2026PW.txt
+
+- this report compiled as a .pdf (preferred): GroupW_EN2026PW.pdf
+
+- Y response (continuous): Comprimento da folha em centímetros
+
+- X1 explanatory (binary): Região da folha (interior/exterior) no arbusto
+
+- X2 explanatory (categorical): Grau de exposição solar do local onde se encontra o arbusto (alta, intermédia ou baixa)
+
+- X3 explanatory (continuous): Largura da folha em centímetros
+
+# Methods (3/20)
+
+Para a realização deste trabalho foram escolhidas três zonas do Jardim do Campo Grande, em Lisboa, classificadas quanto à exposição solar (baixa, intermédia e alta) através de observação direta por volta do meio-dia.
+
+Definiram-se os arbustos como unidades amostrais, tendo sido escolhidos apenas indivíduos do género *Pyracantha* para reduzir a influência de diferenças entre espécies. Em cada zona selecionaram-se aleatoriamente seis arbustos, utilizando a função `sample()` do R (sem reposição), num total de 18 indivíduos.
+
+Para aleatorizar a escolha das folhas, dividiu-se cada arbusto em quatro faces e estabeleceu-se uma escala de 1 a 10 na vertical e na horizontal (da esquerda para a direita), e através do R sortearam-se os valores correspondentes às posições de recolha.
+
+De cada arbusto retiraram-se seis folhas do interior e seis do exterior, garantindo o mesmo número de folhas por região e nível de exposição solar. Recolheram-se assim 216 folhas, tendo-se medido o comprimento e a largura em centímetros.
+
+Possíveis fatores de confusão incluem: possíveis diferenças nas condições ambientais entre as zonas de amostragem, como as características do solo e a disponibilidade de água, e a classificação da exposição solar por observação direta, sem medições quantitativas, que constitui também uma limitação do estudo.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)
+folhas<- read_excel("GroupW_EN2026PW.xlsx", 
+                    col_types = c("numeric", "text", "text", 
+                                  "numeric", "numeric"))
+```
+
+```{r}
+folhas$exsol<-as.factor(folhas$exsol)
+folhas$regiao<-as.factor(folhas$regiao)
+folhas$ID <- as.factor(folhas$ID)
+```
+
+# Exploratory Data Analysis (4/20)
+
+```{r}
+boxplot(cfolha ~ regiao, data = folhas, main="Comprimento da folha em função da região", xlab="região no arbusto", ylab="comprimento da folha(cm)",col=c("lightgreen","lightblue"))
+tapply(folhas$cfolha, folhas$regiao, mean)
+tapply(folhas$cfolha, folhas$regiao, median)
+tapply(folhas$cfolha, folhas$regiao, sd)
+```
+
+As folhas exteriores apresentaram um comprimento médio de 3,28 cm, superior ao das folhas interiores (2,93 cm). A mediana também foi superior no exterior (3,20 cm) relativamente ao interior (2,85 cm).
+
+```{r}
+summary(aov(cfolha ~ regiao, data = folhas))
+```
+
+A análise de variância (ANOVA) revelou diferenças estatisticamente significativas no comprimento médio das folhas entre as regiões interior e exterior do arbusto (p \< 0,001). Verificou-se que 6,79% da variabilidade do comprimento das folhas é explicada pelas diferenças entre as regiões.
+
+```{r}
+aovregiao<-aov(cfolha ~ regiao, data = folhas)
+TukeyHSD(aovregiao)
+```
+
+Através do teste de comparações múltiplas de Tukey, verificou-se que as folhas exteriores eram, em média, 0,355 cm mais compridas do que as folhas interiores.
+
+```{r}
+boxplot(cfolha ~ exsol, data = folhas, main="Comprimento da folha em função da exposição solar", xlab="exposição solar", ylab="comprimento da folha(cm)", col=c("darkseagreen4","darkseagreen2","lightgoldenrod2"))
+tapply(folhas$cfolha, folhas$exsol, mean)
+tapply(folhas$cfolha, folhas$exsol, median)
+tapply(folhas$cfolha, folhas$exsol, sd)
+```
+
+O comprimento médio das folhas foi semelhante nos três níveis de exposição solar: 3,12 cm na exposição baixa, 3,04 cm na intermédia e 3,15 cm na alta.
+
+```{r}
+summary(aov(cfolha~exsol, data=folhas))
+```
+
+A ANOVA não revelou diferenças estatisticamente significativas no comprimento médio das folhas entre os três níveis (*p* = 0,617). A exposição solar explicou aproximadamente 0,42% da variabilidade total observada.
+
+```{r}
+plot(folhas$lfolha, folhas$cfolha, main="Comprimento da folha em função da largura", xlab="largura da folha (cm)", ylab="comprimento da folha(cm)") 
+```
+
+```{r}
+teste_lfolha<-cor.test(folhas$lfolha, folhas$cfolha)
+coef_pearson_lfolha <- teste_lfolha$estimate
+pvalue_lfolha<- teste_lfolha$p.value
+```
+
+O teste de correlação de Pearson revelou uma correlação positiva entre a largura e o comprimento das folhas (*r* ≈ 0,651; *p* \< 0,001). Verificou-se, assim, que folhas mais largas tendem também a apresentar um maior comprimento.
+
+```{r}
+modelo_folhas_interacao_final_2 <- aov(
+  cfolha ~ lfolha * exsol + exsol * regiao + Error(exsol/ID),
+  data = folhas
+)
+
+summary(modelo_folhas_interacao_final_2)
+coef(modelo_folhas_interacao_final_2$Within)
+```
+
+A ANOVA hierárquica confirmou uma relação significativa entre a largura e o comprimento das folhas (*p* \< 0,001). Dentro de um mesmo arbusto, tanto a interação entre a largura e a exposição solar (*p* ≈ 0,042) como entre a exposição solar e a região (*p* ≈ 0,0013) foram estatisticamente significativas, ao contrário do efeito individual da região (*p* ≈ 0,158). Para folhas com a mesma largura, estima-se que as do interior sejam mais compridas do que as do exterior em zonas de exposição solar alta (0,096 cm) e intermédia (0,076 cm). Em zonas de baixa exposição solar, as folhas do interior são, pelo contrário, mais curtas (0,475 cm).
+
+# Discussion (4/20)
+
+O âmbito deste estudo era a exploração dos fatores que influenciam o comprimento das folhas dos arbustos do género *Pyracantha*, sendo analisada a influência da largura da folha, posição desta no arbusto e nível de exposição solar. A análise de dados foi inicialmente feita recorrendo a linear models, mas devido à necessidade de ter em consideração o método de amostragem, em que foram selecionados 6 indivíduos em cada zona, foi utilizada uma ANOVA hierárquica para contornar o risco de pseudo-replicação. A análise através deste modelo permitiu estimar efeitos isolados e em interação das variáveis analisadas.
+
+## Answering the question (1/20)
+
+Das variáveis analisadas, uma teve um efeito significativo de forma isolada: a largura das folhas, sendo a com maior poder explicativo de variação entre os grupos. Esta variável reflete então a alometria desta espécie, acompanhando o crescimento em comprimento. Mas esta relação não se revelou constante, pois quando conjugada com o efeito da exposição solar, atua de forma semelhante em zonas de baixa e alta exposição solar. A níveis intermédios de exposição solar, foi onde esta interação se revelou menos acentuada.
+
+Foi detetada mais uma interação significativa: entre a posição da folha no arbusto e a exposição solar, onde folhas da região interior em zonas de pouca exposição solar apresentam menor comprimento relativamente às exteriores, verificando-se o contrário em zonas de exposição alta e intermédia. Isto poderá estar associado à menor disponibilidade de luz nas regiões interiores dos arbustos menos expostos [@Pearcy2005].
+
+Em suma, os resultados obtidos sugerem que a espécie analisada apresenta alguma plasticidade fenotípica das suas folhas, tendo respostas morfológicas que poderão variar consoante a exposição solar e a sua posição na copa.
+
+## If repeating the work (1/20)
+
+No caso de repetição deste estudo, existem vários aspetos que poderiam ser feitos de forma diferente, no âmbito de uma melhor robustez dos resultados. Nomeadamente, deveriam ser analisadas variáveis mais biologicamente relevantes; no caso da largura da folha, seria óbvio que esta acompanha o crescimento em comprido, estando ligada a características morfológicas das espécies, não sendo adequada como variável central. Por isso mesmo, variáveis fisiológicas e ambientais deveriam ser o foco, como humidade, temperatura, teor de pigmentos fotossintéticos.
+
+Estas variáveis devem ser mensuráveis de forma o mais exata possível, de modo a contornar subjetividade nos dados recolhidos. Por isso mesmo, a variável exposição solar neste estudo revela-se muito limitada por ter tido uma análise puramente visual, traduzindo-se em resultados que devem ser interpretados com cuidado e não devem ser generalizados. A implementação do uso de sensores de luz ou de exposição solar como uma variável controlada experimentalmente iriam tornar então os resultados mais robustos.
+
+Em síntese, em uma eventual repetição do estudo, para obter resultados mais rigorosos, o desenho amostral deveria ser repensado, focando-se em variáveis fisiológicas e ambientais, através de medições precisas ou condições controladas.
+
+# Data collection
+
+![Figura 1: Grupo W a recolher dados](report_assets/media/image3.jpg){fig-align="center"}
+
+![Figura 2: Membro do grupo W a recolher dados](report_assets/media/image2.png)
+
+![Figura 3: Um dos indivíduos utilizados para amostragem](report_assets/media/image1.png){fig-align="center"}
+
+# References (1/20)
+
+::: {#refs}
+:::
