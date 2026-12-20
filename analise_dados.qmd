@@ -1,0 +1,90 @@
+---
+title: "Análise_dados"
+format: html
+editor: visual
+---
+
+```{r}
+library(readxl)
+folhas<- read_excel("GroupW_EN2026PW.xlsx", 
+    col_types = c("numeric", "text", "text", 
+        "numeric", "numeric"))
+folhas$exsol<-as.factor(folhas$exsol)
+folhas$regiao<-as.factor(folhas$regiao)
+folhas$ID<-as.factor(folhas$ID)
+```
+
+```{r}
+#comprimento em função da largura
+teste_lfolha<-cor.test(folhas$lfolha, folhas$cfolha)
+plot(folhas$lfolha, folhas$cfolha, main="Comprimento da folha em função da largura", xlab="largura da folha (cm)", ylab="comprimento da folha(cm)") 
+
+coef_pearson_lfolha <- teste_lfolha$estimate
+pvalue_lfolha<- teste_lfolha$p.value
+
+#H0 rejeitada a um nivel de significancia de 0.05. Existe correlação entre as variaveis. Valor da correlação: 0.65
+
+```
+
+```{r}
+#comprimento das folhas em função da região
+boxplot(cfolha ~ regiao, data = folhas, main="Comprimento da folha em função da região", xlab="região no arbusto", ylab="comprimento da folha(cm)")
+teste_regiao<-t.test(cfolha ~ regiao, data = folhas)
+pvalue_regiao<-teste_regiao$p.value
+#H0 rejeitada a um nivel de significancia de 0.05. Existem diferenças na média das duas regioes observadas.
+
+summary(aov(cfolha ~ regiao, data = folhas))
+#6.79% da variabilidade de cfolha está ligada à zona
+aovregiao<-aov(cfolha ~ regiao, data = folhas)
+TukeyHSD(aovregiao)
+```
+
+```{r}
+#comprimento da folha em função da exposição solar
+boxplot(cfolha ~ exsol, data = folhas, main="Comprimento da folha em função da exposição solar", xlab="exposição solar", ylab="comprimento da folha(cm)")
+aov(cfolha~exsol, data=folhas)
+#Pvalue de 0.617, a um nivel de significancia de 0.05, nao rejeitamos H0, nao existem diferenças significativas de cfolha consoante a exposição solar 0.42% da variação explicada pela exposição solar, 92,82% não explicada pela zona
+```
+
+```{r}
+modelo_folhas <- lm(cfolha ~ lfolha + exsol + regiao, data = folhas)
+summary(modelo_folhas)
+par(mfrow = c(2, 2)) 
+plot(modelo_folhas)
+```
+
+```{r}
+modelo_folhas_interacao <- lm(cfolha ~ lfolha * regiao * exsol, data = folhas)
+summary(modelo_folhas_interacao)
+par(mfrow = c(2, 2)) 
+plot(modelo_folhas_interacao)
+```
+
+```{r}
+modelo_folhas_interacao_simples <- lm(cfolha ~ lfolha * exsol + lfolha * regiao + exsol * regiao, data = folhas)
+summary(modelo_folhas_interacao_simples)
+par(mfrow = c(2, 2)) 
+plot(modelo_folhas_interacao_simples)
+```
+
+```{r}
+modelo_folhas_interacao_final <- lm(cfolha ~ lfolha + exsol + lfolha:exsol + exsol:regiao, data = folhas)
+summary(modelo_folhas_interacao_final)
+par(mfrow = c(2, 2)) 
+plot(modelo_folhas_interacao_final)
+```
+
+```{r}
+modelo_folhas_interacao_simples_2<-aov(cfolha ~ lfolha * exsol + lfolha * regiao + exsol * regiao + Error(exsol/ID), data = folhas)
+summary(modelo_folhas_interacao_simples_2)
+```
+
+```{r}
+modelo_folhas_interacao_final_2<-aov(cfolha ~ lfolha * exsol + exsol * regiao + Error(exsol/ID), data = folhas)
+summary(modelo_folhas_interacao_final_2)
+coef(modelo_folhas_interacao_final_2$Within)
+```
+
+```{r}
+AIC(modelo_folhas,modelo_folhas_interacao,modelo_folhas_interacao_simples,modelo_folhas_interacao_final)
+```
